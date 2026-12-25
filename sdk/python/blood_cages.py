@@ -42,6 +42,8 @@ CAGES = {
         "bob_tb_check", "bob_tb_remaining", "bob_tb_retry_after_ms")),
     "tool-call-guard": ("libtool_call_guard.so", (
         "bob_tool_url_check", "bob_tool_path_check", "bob_tool_args_check", "bob_tool_call_check")),
+    "prompt-guard": ("libprompt_guard.so", (
+        "bob_prompt_scan", "bob_prompt_mask", "bob_prompt_score", "bob_prompt_status", "bob_prompt_is_safe")),
 }
 
 BytesLike = Union[bytes, bytearray, memoryview]
@@ -166,6 +168,11 @@ class BloodCages:
             "bob_tool_path_check": ([u8p, size], u32),
             "bob_tool_args_check": ([u8p, size, u64], u32),
             "bob_tool_call_check": ([u32, u8p, size, u64], u32),
+            "bob_prompt_scan": ([u8p, size], u64),
+            "bob_prompt_mask": ([u8p, size], u32),
+            "bob_prompt_score": ([u8p, size], u32),
+            "bob_prompt_status": ([u8p, size], u32),
+            "bob_prompt_is_safe": ([u8p, size], u32),
         }
         fw = [u64] * 6
         tb = [u64] * 7
@@ -315,6 +322,8 @@ class BloodCages:
             sym, args = "bob_spend_batch_check", (None, 4, 0, 100)
         elif cage == "secret-token-scanner":
             sym, args = "bob_secret_hit_count", (None, 4)
+        elif cage == "prompt-guard":
+            sym, args = "bob_prompt_scan", (None, 4)
         else:
             raise ValueError(f"{cage} has no slice parameter")
         getattr(loaded.lib, sym)(*args)
@@ -341,6 +350,33 @@ class BloodCages:
         """kind 0 URL, 1 path, 2 args. Unknown kind returns 255."""
         b = _bytes("data", data)
         return int(self._call("tool-call-guard", "bob_tool_call_check", _u32("kind", kind), self._u8_buf(b), len(b), _u64("max_bytes", max_bytes)))
+
+    # -------------------------------------------------------------- prompt-guard
+    def prompt_scan(self, data: BytesLike) -> int:
+        """Packed result: mask | (score << 32) | (status << 48)."""
+        b = _bytes("data", data)
+        return int(self._call("prompt-guard", "bob_prompt_scan", self._u8_buf(b), len(b)))
+
+    def prompt_mask(self, data: BytesLike) -> int:
+        """Triggered flag bitmask."""
+        b = _bytes("data", data)
+        return int(self._call("prompt-guard", "bob_prompt_mask", self._u8_buf(b), len(b)))
+
+    def prompt_score(self, data: BytesLike) -> int:
+        """Risk score capped at 100."""
+        b = _bytes("data", data)
+        return int(self._call("prompt-guard", "bob_prompt_score", self._u8_buf(b), len(b)))
+
+    def prompt_status(self, data: BytesLike) -> int:
+        """0 ALLOW, 1 FLAG, 2 BLOCK."""
+        b = _bytes("data", data)
+        return int(self._call("prompt-guard", "bob_prompt_status", self._u8_buf(b), len(b)))
+
+    def prompt_is_safe(self, data: BytesLike) -> bool:
+        """True if status is ALLOW."""
+        b = _bytes("data", data)
+        return int(self._call("prompt-guard", "bob_prompt_is_safe", self._u8_buf(b), len(b))) == 1
+
 
 if __name__ == "__main__":  # tiny smoke demo
     with BloodCages() as c:

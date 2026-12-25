@@ -1,0 +1,51 @@
+{
+  "cage": "prompt-guard",
+  "package_name": "prompt_guard",
+  "blood_version": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+  "declared_caps": [],
+  "blood_check": {
+    "exit_code": 0,
+    "output": "ok: check"
+  },
+  "blood_lint": {
+    "exit_code": 0,
+    "output": "ok: 0 lint findings"
+  },
+  "blood_test": {
+    "exit_code": 0,
+    "summary": "ok listed=0 picked=11 executed=11 passed=11 failed=0 skipped=0 refused=0"
+  },
+  "static_scan_hits": [],
+  "negative_controls": [
+    {
+      "file": "tests/leak_control.blood",
+      "caps_under_test": [],
+      "exit_code": 1,
+      "expected_diag": "service_wiring",
+      "blocked": true,
+      "diagnostic": "rejected service_wiring: cannot provide `std.sys.Env`: package does not declare capability `.Env` (prompt_guard_leak.main) at src/main.blood:5:5 (expr 0)"
+    },
+    {
+      "file": "tests/leak_control_stdio.blood",
+      "caps_under_test": [],
+      "exit_code": 1,
+      "expected_diag": "service_wiring",
+      "blocked": true,
+      "diagnostic": "rejected service_wiring: cannot provide `std.sys.Stdio`: package does not declare capability `.Stdio` (prompt_guard_stdio_leak.main) at src/main.blood:5:5 (expr 0)"
+    }
+  ],
+  "reproducibility": {
+    "build_1_sha256": "95fc515461a50df33d2b4321cd6b0bc002331a998ce716246e018a9a8d69c7d6",
+    "build_2_sha256": "95fc515461a50df33d2b4321cd6b0bc002331a998ce716246e018a9a8d69c7d6",
+    "byte_identical": true,
+    "header_byte_identical": true,
+    "build_1_ms": 888.27,
+    "build_2_ms": 486.84
+  },
+  "runtime_tests": {
+    "exit_code": 0,
+    "output": "PASS prompt-guard ctypes: 12/12 checks passed"
+  },
+  "failures": [],
+  "verdict": "PASS"
+}

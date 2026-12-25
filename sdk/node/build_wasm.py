@@ -26,7 +26,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 OUT = HERE / "wasm"
-CAGES = ["json-depth-guard", "spend-cap-guard", "secret-token-scanner", "rate-window-guard", "tool-call-guard"]
+CAGES = ["json-depth-guard", "spend-cap-guard", "secret-token-scanner", "rate-window-guard", "tool-call-guard", "prompt-guard"]
 FLAGS = ["--target", "wasm32-unknown-unknown", "--release", "--opt", "s", "--emit", "cdylib"]
 
 

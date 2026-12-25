@@ -47,6 +47,14 @@
       "build2_sha256": "1c940e031cb5010e1d329971cb3ae4dea2a5a8af2949667b881aede0bb5121cd",
       "dual_build_byte_identical": true,
       "wasm_imports": 0
+    },
+    "prompt-guard": {
+      "file": "prompt_guard.wasm",
+      "size_bytes": 7633,
+      "sha256": "64605e0c8b7104d413e059611d4f5525788669471d96f98141261d50ec65a242",
+      "build2_sha256": "64605e0c8b7104d413e059611d4f5525788669471d96f98141261d50ec65a242",
+      "dual_build_byte_identical": true,
+      "wasm_imports": 0
     }
   },
   "evidence": "MEASURED"
