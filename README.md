@@ -19,6 +19,52 @@ A cage is a small, pure Blood library that answers one security question (is thi
 
 [examples/c-caller/](examples/c-caller/) loads `libspend_cap_guard.so` at runtime with `dlopen`/`dlsym` and calls the cage exports directly from C. Measured with Debian clang 19.1.7 (`-O2 -std=c11 -Wall -Wextra -Werror`): 21/21 checks passed, including the 2352-case grid and the NULL-slice trap (code 9) and recovery (code 0). Run it from the repository root with `sh examples/c-caller/run.sh`.
 
+## Host wrappers: Python and Node.js
+
+| Wrapper | Location | Loads | Dependencies |
+| --- | --- | --- | --- |
+| Python | [sdk/python/](sdk/python/) | native `dist/*.so` libraries through `ctypes` | Python standard library only |
+| Node.js | [sdk/node/](sdk/node/) | `sdk/node/wasm/*.wasm` (`wasm32-unknown-unknown`, `--emit cdylib`) through the built-in `WebAssembly` API | Node.js built-ins only |
+
+Python quick start (from `sdk/python/`):
+
+```python
+from blood_cages import BloodCages
+
+with BloodCages() as cages:
+    cages.spend_check(250, 500, 1000)             # 0 = ALLOW
+    cages.json_depth_check(b"[[[[]]]]", 3)        # 1 = DENY_TOO_DEEP
+    cages.secret_hit_count(b"token=ghp_EXAMPLE")  # 1
+```
+
+Node.js quick start (from the repository root):
+
+```js
+import { BloodCages } from "./sdk/node/blood_cages.mjs";
+
+const cages = await BloodCages.load();
+cages.spendCheck(501, 500, 1000);          // 2 = DENY_OVER_CAP
+cages.jsonDepthCheck("[[[[]]]]", 3);       // 1 = DENY_TOO_DEEP
+cages.secretHitCount("token=ghp_EXAMPLE"); // 1n
+```
+
+Measured test commands, run from the repository root:
+
+```sh
+python3 sdk/python/test_python_sdk.py   # compiles all 4 cages from source, then tests the Python wrapper
+python3 sdk/node/build_wasm.py --check  # rebuilds all 4 Wasm modules twice and compares with sdk/node/wasm/
+node sdk/node/test_node_sdk.mjs         # tests the Node.js wrapper
+```
+
+Measured with Python 3.13.5, Node.js v24.24.0, and Blood `0.0.22 (#22a8a91f, store vintage #97d9c993)` on Linux x86_64:
+
+| Wrapper | Result | Notes |
+| --- | --- | --- |
+| Python `ctypes` | 144/144 checks passed | Fresh source builds of all 4 cages matched the committed `dist/` SHA256 digests. NULL-slice trap code 9 and recovery code 0 on the three slice cages. |
+| Node.js Wasm | 150/150 checks passed | All 4 cages compiled to Wasm; each dual build byte-identical; `WebAssembly.Module.imports(mod).length === 0` for all 4. NULL-slice calls raise `BloodTrapError` (trap code 9) and later valid calls succeed. |
+
+In the Wasm builds a refused call throws a `WebAssembly.RuntimeError`, and the Wasm trap record stays at 9 after later valid calls (the native record resets to 0). The Node.js wrapper detects traps from the thrown error.
+
 ## Manifest convention
 
 Blood `0.0.22` declares packages in `package.blood` (this is what `blood new` generates). There is no `blood.toml` in this toolchain, so each cage ships `package.blood`.
