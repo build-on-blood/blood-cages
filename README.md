@@ -14,6 +14,7 @@ A cage is a small, pure Blood library that answers one security question (is thi
 | [spend-cap-guard](cages/spend-cap-guard/) | Whether a spend, or a batch of spends, stays within a cap without `u64` overflow. | `bob_spend_check`, `bob_spend_batch_check`, `bob_spend_remaining` |
 | [secret-token-scanner](cages/secret-token-scanner/) | How many common secret prefixes (`ghp_`, `github_pat_`, `sk-`, `AKIA`, `-----BEGIN`) a byte slice contains, and which kind comes first. | `bob_secret_hit_count`, `bob_secret_first_class`, `bob_secret_class_count` |
 | [rate-window-guard](cages/rate-window-guard/) | Fixed-window and token-bucket rate budgets: allow/deny, remaining quota, and retry-after in ms, with overflow-safe integer math. | `bob_fw_check`, `bob_fw_remaining`, `bob_fw_retry_after_ms`, `bob_tb_check`, `bob_tb_remaining`, `bob_tb_retry_after_ms` |
+| [tool-call-guard](cages/tool-call-guard/) | Whether an agent tool call is allowed: https URL allowlist, lexical path guard under `/srv/agent`, and argument/secret-egress checks with a token-boundary `sk-` match. | `bob_tool_url_check`, `bob_tool_path_check`, `bob_tool_args_check`, `bob_tool_call_check` |
 
 ## C caller example
 
@@ -51,8 +52,8 @@ cages.secretHitCount("token=ghp_EXAMPLE"); // 1n
 Measured test commands, run from the repository root:
 
 ```sh
-python3 sdk/python/test_python_sdk.py   # compiles all 4 cages from source, then tests the Python wrapper
-python3 sdk/node/build_wasm.py --check  # rebuilds all 4 Wasm modules twice and compares with sdk/node/wasm/
+python3 sdk/python/test_python_sdk.py   # compiles all 5 cages from source, then tests the Python wrapper
+python3 sdk/node/build_wasm.py --check  # rebuilds all 5 Wasm modules twice and compares with sdk/node/wasm/
 node sdk/node/test_node_sdk.mjs         # tests the Node.js wrapper
 ```
 
@@ -60,8 +61,8 @@ Measured with Python 3.13.5, Node.js v24.24.0, and Blood `0.0.22 (#22a8a91f, sto
 
 | Wrapper | Result | Notes |
 | --- | --- | --- |
-| Python `ctypes` | 144/144 checks passed | Fresh source builds of all 4 cages matched the committed `dist/` SHA256 digests. NULL-slice trap code 9 and recovery code 0 on the three slice cages. |
-| Node.js Wasm | 150/150 checks passed | All 4 cages compiled to Wasm; each dual build byte-identical; `WebAssembly.Module.imports(mod).length === 0` for all 4. NULL-slice calls raise `BloodTrapError` (trap code 9) and later valid calls succeed. |
+| Python `ctypes` | 159/159 checks passed | Fresh source builds of all 5 cages matched the committed `dist/` SHA256 digests. NULL-slice trap code 9 and recovery code 0 on the three slice cages. |
+| Node.js Wasm | 167/167 checks passed | All 5 cages compiled to Wasm; each dual build byte-identical; `WebAssembly.Module.imports(mod).length === 0` for all 5. NULL-slice calls raise `BloodTrapError` (trap code 9) and later valid calls succeed. |
 
 In the Wasm builds a refused call throws a `WebAssembly.RuntimeError`, and the Wasm trap record stays at 9 after later valid calls (the native record resets to 0). The Node.js wrapper detects traps from the thrown error.
 
@@ -78,6 +79,7 @@ python3 scripts/verify_cage.py cages/json-depth-guard
 python3 scripts/verify_cage.py cages/spend-cap-guard
 python3 scripts/verify_cage.py cages/secret-token-scanner
 python3 scripts/verify_cage.py cages/rate-window-guard
+python3 scripts/verify_cage.py cages/tool-call-guard
 ```
 
 The verifier checks the `caps: []` declaration, runs `blood check`, `blood lint`, and `blood test`, scans for escape hatches, compiles each negative control in an isolated `caps: []` package and requires a `service_wiring` rejection, builds twice with separate `--db` stores and requires byte-identical SHA256 digests, then runs the ctypes runtime tests against `dist/`. It writes `dist/MANIFEST.sha256`, `dist/build-receipt.json`, and `verification.json`.
@@ -92,8 +94,9 @@ Evidence class: **MEASURED**. Toolchain: `blood 0.0.22 (#22a8a91f, store vintage
 | spend-cap-guard | 10/10 passed | 25/25 passed (includes 2352 grid comparisons) | yes | 2/2 compile-blocked, exit 1, `service_wiring` | `libspend_cap_guard.so`, 46416 bytes | `48b5c6df9163bd429cf5d7426e0253f43af90ee0bf7ea7334a750ce47e2e409a` |
 | secret-token-scanner | 10/10 passed | 32/32 passed (includes 1500 randomized reference comparisons) | yes | 2/2 compile-blocked, exit 1, `service_wiring` | `libsecret_token_scanner.so`, 47696 bytes | `e790cd5dc8d8bb8ce56b01594d7bece02eee9b1e5cae09a95e5c6497c3c745e1` |
 | rate-window-guard | 13/13 passed | 37/37 passed (includes 20000 fixed-window and 20000 token-bucket randomized reference comparisons) | yes | 2/2 compile-blocked, exit 1, `service_wiring` | `librate_window_guard.so`, 49808 bytes | `b39ea3591b0f5110316ed18f261f9912d1ff6c6455e993af855ab44a764e80ac` |
+| tool-call-guard | 15/15 passed | 31/31 passed | yes | 2/2 compile-blocked, exit 1, `service_wiring` | `libtool_call_guard.so`, 53072 bytes | `b8abd50d859a1c2e17367655cfa54fec858bd83343265b20c6f1ee4792dd0e6a` |
 
-All four cages: `blood check` reported `ok: check`, `blood lint` reported `ok: 0 lint findings`, declared caps `[]`, static scan found no forbidden references. The NULL-slice trap firewall trapped (trap code 9) and recovered (trap code 0) in json-depth-guard, spend-cap-guard, and secret-token-scanner. rate-window-guard takes only integer arguments, so it has no slice parameter to trap on.
+All five cages: `blood check` reported `ok: check`, `blood lint` reported `ok: 0 lint findings`, declared caps `[]`, static scan found no forbidden references. The NULL-slice trap firewall trapped (trap code 9) and recovered (trap code 0) in json-depth-guard, spend-cap-guard, and secret-token-scanner. rate-window-guard takes only integer arguments, so it has no slice parameter to trap on.
 
 Negative control diagnostics:
 

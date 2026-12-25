@@ -1,11 +1,11 @@
 # Python SDK for blood-cages
 
-Zero-dependency Python wrapper around the four `caps: []` Blood cages, using only the standard-library `ctypes` module. It loads the compiled `.so` libraries and exposes their C ABI exports as ordinary Python methods.
+Zero-dependency Python wrapper around the five `caps: []` Blood cages, using only the standard-library `ctypes` module. It loads the compiled `.so` libraries and exposes their C ABI exports as ordinary Python methods.
 
 | File | Purpose |
 | --- | --- |
-| `blood_cages.py` | `BloodCages` class: loads all four cages, binds C ABI signatures, checks the Blood trap record after every call. |
-| `test_python_sdk.py` | Live test suite. Compiles all four cages from source into a temp dir by default. |
+| `blood_cages.py` | `BloodCages` class: loads all five cages, binds C ABI signatures, checks the Blood trap record after every call. |
+| `test_python_sdk.py` | Live test suite. Compiles all five cages from source into a temp dir by default. |
 
 ## Quick start
 
@@ -33,6 +33,7 @@ By default the libraries are loaded from `cages/<cage>/dist/`. Set `BLOOD_CAGES_
 | spend-cap-guard | `spend_check(amount, already_spent, cap)`, `spend_batch_check(amounts, already_spent, cap)`, `spend_remaining(already_spent, cap)` |
 | secret-token-scanner | `secret_hit_count(data)`, `secret_first_class(data)`, `secret_class_count(data, secret_class)` |
 | rate-window-guard | `fixed_window_check/remaining/retry_after_ms(...)`, `token_bucket_check/remaining/retry_after_ms(...)` |
+| tool-call-guard | `tool_url_check(url)`, `tool_path_check(path)`, `tool_args_check(args, max_bytes)`, `tool_call_check(kind, data, max_bytes)` |
 
 `data` accepts `bytes`, `bytearray`, or `memoryview` (not `str`; encode first). Decision codes are the integers documented in each cage README.
 
@@ -45,8 +46,8 @@ By default the libraries are loaded from `cages/<cage>/dist/`. Set `BLOOD_CAGES_
 ## Test
 
 ```sh
-python3 sdk/python/test_python_sdk.py             # builds all 4 cages from source, then tests
+python3 sdk/python/test_python_sdk.py             # builds all 5 cages from source, then tests
 python3 sdk/python/test_python_sdk.py --use-dist  # tests the committed dist/ libraries
 ```
 
-Measured with Python 3.13.5 and Blood `0.0.22 (#22a8a91f, store vintage #97d9c993)` on Linux x86_64: **144/144 checks passed** from fresh source builds. The four fresh builds matched the committed `dist/` SHA256 digests. Coverage includes valid inputs, boundary values (`u64` limits, 512/513 depth, 1 MiB and 16 MiB ceilings, 65537-item batch), deny cases, a 2352-case spend grid, 1000 seeded random scanner inputs, host-side argument rejection, and the NULL-slice trap (code 9) with recovery (code 0) for the three cages that take slices.
+Measured with Python 3.13.5 and Blood `0.0.22 (#22a8a91f, store vintage #97d9c993)` on Linux x86_64: **159/159 checks passed** from fresh source builds. The five fresh builds matched the committed `dist/` SHA256 digests. Coverage includes valid inputs, boundary values (`u64` limits, 512/513 depth, 1 MiB and 16 MiB ceilings, 65537-item batch), deny cases, a 2352-case spend grid, 1000 seeded random scanner inputs, host-side argument rejection, and the NULL-slice trap (code 9) with recovery (code 0) for the three cages that take slices.

@@ -29,6 +29,7 @@ export const CAGES = Object.freeze({
   "spend-cap-guard": "spend_cap_guard.wasm",
   "secret-token-scanner": "secret_token_scanner.wasm",
   "rate-window-guard": "rate_window_guard.wasm",
+  "tool-call-guard": "tool_call_guard.wasm",
 });
 
 export class BloodTrapError extends Error {
@@ -256,6 +257,35 @@ export class BloodCages {
   tokenBucketRetryAfterMs(...a) { return BigInt.asUintN(64, this._tb("bob_tb_retry_after_ms", ...a)); }
 
   // -------------------------------------------------------- raw trap-firewall hook
+
+  // -------------------------------------------------------------- tool-call-guard
+  toolUrlCheck(data) {
+    const c = this._get("tool-call-guard");
+    const b = bytes("url", data);
+    return c.withBytes(b, (ptr, len) => c.call("bob_tool_url_check", ptr, len));
+  }
+
+  toolPathCheck(data) {
+    const c = this._get("tool-call-guard");
+    const b = bytes("path", data);
+    return c.withBytes(b, (ptr, len) => c.call("bob_tool_path_check", ptr, len));
+  }
+
+  toolArgsCheck(data, maxBytes) {
+    const c = this._get("tool-call-guard");
+    const b = bytes("args", data);
+    const limit = u64("maxBytes", maxBytes);
+    return c.withBytes(b, (ptr, len) => c.call("bob_tool_args_check", ptr, len, limit));
+  }
+
+  toolCallCheck(kind, data, maxBytes) {
+    const c = this._get("tool-call-guard");
+    const b = bytes("data", data);
+    const k = u32("kind", kind);
+    const limit = u64("maxBytes", maxBytes);
+    return c.withBytes(b, (ptr, len) => c.call("bob_tool_call_check", k, ptr, len, limit));
+  }
+
   /** Test hook: call a slice export with pointer 0 and length 4. Throws BloodTrapError. */
   rawNullSliceCall(cage) {
     const c = this._get(cage);

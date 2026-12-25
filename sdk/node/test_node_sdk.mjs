@@ -71,7 +71,7 @@ async function main() {
   }
 
   const cages = await BloodCages.load();
-  check("all four cages loaded", cages.loadedCages().join(","), Object.keys(CAGES).sort().join(","));
+  check("all five cages loaded", cages.loadedCages().join(","), Object.keys(CAGES).sort().join(","));
   for (const cage of Object.keys(CAGES)) check(cage + " wrapper import count", cages.importCount(cage), 0);
 
   // json-depth-guard
@@ -242,7 +242,23 @@ async function main() {
   const only = await BloodCages.load({ cages: ["spend-cap-guard"] });
   check("selective load of one cage", only.loadedCages().join(","), "spend-cap-guard");
 
-  console.log((failures === 0 ? "PASS" : "FAIL") + " node-sdk: " + (checks - failures) + "/" + checks + " checks passed");
+  
+  check("tool url allow", cages.toolUrlCheck(("https://api.example.com/v1/tools")), 0);
+  check("tool url http denied", cages.toolUrlCheck(("http://api.example.com/")), 4);
+  check("tool url ip denied", cages.toolUrlCheck(("https://127.0.0.1/")), 7);
+  check("tool url localhost denied", cages.toolUrlCheck(("https://localhost/")), 8);
+  check("tool url off allowlist", cages.toolUrlCheck(("https://evil.example/")), 9);
+  check("tool path allow", cages.toolPathCheck(("/srv/agent/data/file.txt")), 0);
+  check("tool path dotdot denied", cages.toolPathCheck(("/srv/agent/../etc/passwd")), 7);
+  check("tool path outside root", cages.toolPathCheck(("/etc/passwd")), 9);
+  check("tool args task-list allowed", cages.toolArgsCheck(("task-list"), 4096), 0);
+  check("tool args sk-live123 denied", cages.toolArgsCheck(("sk-live123"), 4096), 4);
+  check("tool args key=sk-abc denied", cages.toolArgsCheck(("key=sk-abc"), 4096), 4);
+  check("tool args quoted sk denied", cages.toolArgsCheck(('"sk-abc"'), 4096), 4);
+  check("tool dispatch unknown kind", cages.toolCallCheck(3, ("x"), 4096), 255);
+  check("tool dispatch url", cages.toolCallCheck(0, ("https://example.org/"), 4096), 0);
+
+console.log((failures === 0 ? "PASS" : "FAIL") + " node-sdk: " + (checks - failures) + "/" + checks + " checks passed");
   return failures === 0 ? 0 : 1;
 }
 

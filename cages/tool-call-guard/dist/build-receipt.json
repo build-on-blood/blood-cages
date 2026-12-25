@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "tool": "blood-cages verify_cage.py",
+  "name": "tool-call-guard",
+  "package_name": "tool_call_guard",
+  "blood_version": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+  "emit": "cdylib",
+  "build_flags": "--release --opt s --emit cdylib",
+  "declared_caps": [],
+  "artifact": "libtool_call_guard.so",
+  "header": "libtool_call_guard.h",
+  "size_bytes": 53072,
+  "sha256": "b8abd50d859a1c2e17367655cfa54fec858bd83343265b20c6f1ee4792dd0e6a",
+  "build2_sha256": "b8abd50d859a1c2e17367655cfa54fec858bd83343265b20c6f1ee4792dd0e6a",
+  "reproducible_verified": true,
+  "negative_controls_blocked": true,
+  "blood_test": {
+    "exit_code": 0,
+    "summary": "ok listed=0 picked=15 executed=0 passed=15 failed=0 skipped=0 refused=0 cached=15"
+  },
+  "runtime_tests_exit_code": 0,
+  "verdict": "PASS",
+  "evidence": "MEASURED"
+}

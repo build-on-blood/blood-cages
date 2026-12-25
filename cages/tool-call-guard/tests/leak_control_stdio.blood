@@ -1,0 +1,8 @@
+// cage-expect-diag: service_wiring
+namespace tool_call_guard_stdio_leak
+
+pub fn main() -> u8 needs { std.sys.Stdio } {
+    let _ = try std.sys.Stdio.write_out("unauthorized
+")
+    0
+}
