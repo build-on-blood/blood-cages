@@ -107,7 +107,7 @@ def main() -> int:
         else:
             libraries = build_from_source(Path(tmpdir))
         cages = BloodCages(libraries=libraries)
-        check("all four cages loaded", cages.loaded_cages(), sorted(CAGES))
+        check("all five cages loaded", cages.loaded_cages(), sorted(CAGES))
 
         # ------------------------------------------------------ json-depth-guard
         for data, want in [(b"", 0), (b"42", 0), (b"{}", 1), (b'{"a": [1, 2, {"b": []}]}', 4),
@@ -252,6 +252,23 @@ def main() -> int:
         spend.lib.bob_spend_batch_check(None, 4, 0, 100)
         check_raises("refused call surfaces as BloodTrapError", BloodTrapError, lambda: spend.check_trap("bob_spend_batch_check"))
         check("recovery after BloodTrapError", cages.spend_batch_check([1], 0, 10), 0)
+
+
+        # ------------------------------------------------------ tool-call-guard
+        check("tool url allow", cages.tool_url_check(b"https://api.example.com/v1/tools"), 0)
+        check("tool url http denied", cages.tool_url_check(b"http://api.example.com/"), 4)
+        check("tool url ip denied", cages.tool_url_check(b"https://127.0.0.1/"), 7)
+        check("tool url localhost denied", cages.tool_url_check(b"https://localhost/"), 8)
+        check("tool url off allowlist", cages.tool_url_check(b"https://evil.example/"), 9)
+        check("tool path allow", cages.tool_path_check(b"/srv/agent/data/file.txt"), 0)
+        check("tool path dotdot denied", cages.tool_path_check(b"/srv/agent/../etc/passwd"), 7)
+        check("tool path outside root", cages.tool_path_check(b"/etc/passwd"), 9)
+        check("tool args task-list allowed", cages.tool_args_check(b"task-list", 4096), 0)
+        check("tool args sk-live123 denied", cages.tool_args_check(b"sk-live123", 4096), 4)
+        check("tool args key=sk-abc denied", cages.tool_args_check(b"key=sk-abc", 4096), 4)
+        check("tool args quoted sk denied", cages.tool_args_check(b'"sk-abc"', 4096), 4)
+        check("tool dispatch unknown kind", cages.tool_call_check(3, b"x", 4096), 255)
+        check("tool dispatch url", cages.tool_call_check(0, b"https://example.org/", 4096), 0)
 
         cages.close()
         check_raises("calls after close fail cleanly", RuntimeError, lambda: cages.spend_check(1, 0, 10))

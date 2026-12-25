@@ -1,0 +1,51 @@
+{
+  "cage": "tool-call-guard",
+  "package_name": "tool_call_guard",
+  "blood_version": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+  "declared_caps": [],
+  "blood_check": {
+    "exit_code": 0,
+    "output": "ok: check"
+  },
+  "blood_lint": {
+    "exit_code": 0,
+    "output": "ok: 0 lint findings"
+  },
+  "blood_test": {
+    "exit_code": 0,
+    "summary": "ok listed=0 picked=15 executed=0 passed=15 failed=0 skipped=0 refused=0 cached=15"
+  },
+  "static_scan_hits": [],
+  "negative_controls": [
+    {
+      "file": "tests/leak_control.blood",
+      "caps_under_test": [],
+      "exit_code": 1,
+      "expected_diag": "service_wiring",
+      "blocked": true,
+      "diagnostic": "rejected service_wiring: cannot provide `std.sys.Env`: package does not declare capability `.Env` (tool_call_guard_leak.main) at src/main.blood:5:5 (expr 0)"
+    },
+    {
+      "file": "tests/leak_control_stdio.blood",
+      "caps_under_test": [],
+      "exit_code": 1,
+      "expected_diag": "service_wiring",
+      "blocked": true,
+      "diagnostic": "rejected service_wiring: cannot provide `std.sys.Stdio`: package does not declare capability `.Stdio` (tool_call_guard_stdio_leak.main) at src/main.blood:5:5 (expr 0)"
+    }
+  ],
+  "reproducibility": {
+    "build_1_sha256": "b8abd50d859a1c2e17367655cfa54fec858bd83343265b20c6f1ee4792dd0e6a",
+    "build_2_sha256": "b8abd50d859a1c2e17367655cfa54fec858bd83343265b20c6f1ee4792dd0e6a",
+    "byte_identical": true,
+    "header_byte_identical": true,
+    "build_1_ms": 443.73,
+    "build_2_ms": 490.31
+  },
+  "runtime_tests": {
+    "exit_code": 0,
+    "output": "tool-call-guard: 31/31 runtime checks passed (null_trap=9, recovery=0)"
+  },
+  "failures": [],
+  "verdict": "PASS"
+}

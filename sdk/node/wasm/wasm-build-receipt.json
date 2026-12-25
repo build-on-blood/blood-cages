@@ -39,6 +39,14 @@
       "build2_sha256": "26148a0a9e9d2b9eacd456e3fcb1a12e37871cc6bac4e395935c3a883f153c8f",
       "dual_build_byte_identical": true,
       "wasm_imports": 0
+    },
+    "tool-call-guard": {
+      "file": "tool_call_guard.wasm",
+      "size_bytes": 8949,
+      "sha256": "1c940e031cb5010e1d329971cb3ae4dea2a5a8af2949667b881aede0bb5121cd",
+      "build2_sha256": "1c940e031cb5010e1d329971cb3ae4dea2a5a8af2949667b881aede0bb5121cd",
+      "dual_build_byte_identical": true,
+      "wasm_imports": 0
     }
   },
   "evidence": "MEASURED"

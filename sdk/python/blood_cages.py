@@ -40,6 +40,8 @@ CAGES = {
     "rate-window-guard": ("librate_window_guard.so", (
         "bob_fw_check", "bob_fw_remaining", "bob_fw_retry_after_ms",
         "bob_tb_check", "bob_tb_remaining", "bob_tb_retry_after_ms")),
+    "tool-call-guard": ("libtool_call_guard.so", (
+        "bob_tool_url_check", "bob_tool_path_check", "bob_tool_args_check", "bob_tool_call_check")),
 }
 
 BytesLike = Union[bytes, bytearray, memoryview]
@@ -160,6 +162,10 @@ class BloodCages:
             "bob_secret_hit_count": ([u8p, size], u64),
             "bob_secret_first_class": ([u8p, size], u32),
             "bob_secret_class_count": ([u8p, size, u32], u64),
+            "bob_tool_url_check": ([u8p, size], u32),
+            "bob_tool_path_check": ([u8p, size], u32),
+            "bob_tool_args_check": ([u8p, size, u64], u32),
+            "bob_tool_call_check": ([u32, u8p, size, u64], u32),
         }
         fw = [u64] * 6
         tb = [u64] * 7
@@ -315,6 +321,27 @@ class BloodCages:
         return int(loaded.lib.blood_last_trap_code())
 
 
+    # ----------------------------------------------------------- tool-call-guard
+    def tool_url_check(self, url: BytesLike) -> int:
+        """0 ALLOW, otherwise a URL deny code."""
+        b = _bytes("url", url)
+        return int(self._call("tool-call-guard", "bob_tool_url_check", self._u8_buf(b), len(b)))
+
+    def tool_path_check(self, path: BytesLike) -> int:
+        """0 ALLOW, otherwise a path deny code. Lexical check under /srv/agent."""
+        b = _bytes("path", path)
+        return int(self._call("tool-call-guard", "bob_tool_path_check", self._u8_buf(b), len(b)))
+
+    def tool_args_check(self, args: BytesLike, max_bytes: int) -> int:
+        """0 ALLOW, otherwise an argument deny code. sk- requires a token boundary."""
+        b = _bytes("args", args)
+        return int(self._call("tool-call-guard", "bob_tool_args_check", self._u8_buf(b), len(b), _u64("max_bytes", max_bytes)))
+
+    def tool_call_check(self, kind: int, data: BytesLike, max_bytes: int) -> int:
+        """kind 0 URL, 1 path, 2 args. Unknown kind returns 255."""
+        b = _bytes("data", data)
+        return int(self._call("tool-call-guard", "bob_tool_call_check", _u32("kind", kind), self._u8_buf(b), len(b), _u64("max_bytes", max_bytes)))
+
 if __name__ == "__main__":  # tiny smoke demo
     with BloodCages() as c:
         print("loaded:", ", ".join(c.loaded_cages()))
@@ -323,3 +350,4 @@ if __name__ == "__main__":  # tiny smoke demo
         print("secret_hit_count('token=ghp_EXAMPLE') =", c.secret_hit_count(b"token=ghp_EXAMPLE"))
         print("fixed_window_check(1500, 1000, 1000, 9, 10, 1) =", c.fixed_window_check(1500, 1000, 1000, 9, 10, 1))
     sys.exit(0)
+

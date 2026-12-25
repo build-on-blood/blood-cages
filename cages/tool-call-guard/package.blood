@@ -1,0 +1,7 @@
+Package {
+    name: "tool_call_guard"
+    version: "0.1.0"
+    src: "src"
+    caps: []
+    ffi: Ffi { symbols: ["bob_tool_url_check", "bob_tool_path_check", "bob_tool_args_check", "bob_tool_call_check"] }
+}

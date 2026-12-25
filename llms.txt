@@ -6,9 +6,10 @@
 - cages/spend-cap-guard/: spend cap guard with overflow-safe checks.
 - cages/secret-token-scanner/: secret prefix scanner returning hit counts and class codes.
 - cages/rate-window-guard/: fixed-window and token-bucket rate budget evaluator.
+- cages/tool-call-guard/: agent tool-call policy guard for URLs, paths, and arguments.
 - scripts/verify_cage.py: caps check, blood check/lint/test, static scan, negative leak controls, dual clean-store reproducible build, ctypes runtime tests.
 - Blood 0.0.22 uses package.blood as the package manifest.
 - examples/c-caller/: C host that loads spend-cap-guard with dlopen/dlsym and checks its C ABI exports (run: sh examples/c-caller/run.sh).
-- sdk/python/: zero-dependency Python ctypes wrapper for all 4 cages (run: python3 sdk/python/test_python_sdk.py; measured 144/144 checks passed).
-- sdk/node/: zero-dependency Node.js ESM wrapper over the 4 cages compiled to wasm32-unknown-unknown cdylib with 0 imports (build: python3 sdk/node/build_wasm.py; run: node sdk/node/test_node_sdk.mjs; measured 150/150 checks passed).
+- sdk/python/: zero-dependency Python ctypes wrapper for all 5 cages (run: python3 sdk/python/test_python_sdk.py; measured 159/159 checks passed from fresh source builds).
+- sdk/node/: zero-dependency Node.js ESM wrapper over the 5 cages compiled to wasm32-unknown-unknown cdylib with 0 imports (build: python3 sdk/node/build_wasm.py; run: node sdk/node/test_node_sdk.mjs; measured 167/167 checks passed).
 - Wasm trap difference: a refused call throws RuntimeError and the Wasm trap record is sticky, unlike the native record which resets after a valid call.
