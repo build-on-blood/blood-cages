@@ -1,0 +1,51 @@
+{
+  "cage": "json-depth-guard",
+  "package_name": "json_depth_guard",
+  "blood_version": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+  "declared_caps": [],
+  "blood_check": {
+    "exit_code": 0,
+    "output": "ok: check"
+  },
+  "blood_lint": {
+    "exit_code": 0,
+    "output": "ok: 0 lint findings"
+  },
+  "blood_test": {
+    "exit_code": 0,
+    "summary": "ok listed=0 picked=7 executed=7 passed=7 failed=0 skipped=0 refused=0"
+  },
+  "static_scan_hits": [],
+  "negative_controls": [
+    {
+      "file": "tests/leak_control.blood",
+      "caps_under_test": [],
+      "exit_code": 1,
+      "expected_diag": "service_wiring",
+      "blocked": true,
+      "diagnostic": "rejected service_wiring: cannot provide `std.sys.Env`: package does not declare capability `.Env` (json_depth_guard_leak.main) at src/main.blood:5:5 (expr 0)"
+    },
+    {
+      "file": "tests/leak_control_stdio.blood",
+      "caps_under_test": [],
+      "exit_code": 1,
+      "expected_diag": "service_wiring",
+      "blocked": true,
+      "diagnostic": "rejected service_wiring: cannot provide `std.sys.Stdio`: package does not declare capability `.Stdio` (json_depth_guard_stdio_leak.main) at src/main.blood:5:5 (expr 0)"
+    }
+  ],
+  "reproducibility": {
+    "build_1_sha256": "0c5bc4a3c05dcf7a7b488636eb6d3d86d047d676d962d7a54449ea96fc2ba31a",
+    "build_2_sha256": "0c5bc4a3c05dcf7a7b488636eb6d3d86d047d676d962d7a54449ea96fc2ba31a",
+    "byte_identical": true,
+    "header_byte_identical": true,
+    "build_1_ms": 471.47,
+    "build_2_ms": 456.98
+  },
+  "runtime_tests": {
+    "exit_code": 0,
+    "output": "json-depth-guard: 38/38 runtime checks passed (null_trap=9, recovery=OK)"
+  },
+  "failures": [],
+  "verdict": "PASS"
+}

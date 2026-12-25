@@ -1,0 +1,7 @@
+Package {
+    name: "spend_cap_guard"
+    version: "0.1.0"
+    src: "src"
+    caps: []
+    ffi: Ffi { symbols: ["bob_spend_check", "bob_spend_batch_check", "bob_spend_remaining"] }
+}

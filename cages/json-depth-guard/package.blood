@@ -1,0 +1,7 @@
+Package {
+    name: "json_depth_guard"
+    version: "0.1.0"
+    src: "src"
+    caps: []
+    ffi: Ffi { symbols: ["bob_json_max_depth", "bob_json_depth_check"] }
+}
