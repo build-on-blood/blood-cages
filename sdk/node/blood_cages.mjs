@@ -30,6 +30,7 @@ export const CAGES = Object.freeze({
   "secret-token-scanner": "secret_token_scanner.wasm",
   "rate-window-guard": "rate_window_guard.wasm",
   "tool-call-guard": "tool_call_guard.wasm",
+  "prompt-guard": "prompt_guard.wasm",
 });
 
 export class BloodTrapError extends Error {
@@ -286,12 +287,43 @@ export class BloodCages {
     return c.withBytes(b, (ptr, len) => c.call("bob_tool_call_check", k, ptr, len, limit));
   }
 
+  promptScan(data) {
+    const c = this._get("prompt-guard");
+    const b = bytes("data", data);
+    return c.withBytes(b, (ptr, len) => c.call("bob_prompt_scan", ptr, len));
+  }
+
+  promptMask(data) {
+    const c = this._get("prompt-guard");
+    const b = bytes("data", data);
+    return c.withBytes(b, (ptr, len) => c.call("bob_prompt_mask", ptr, len));
+  }
+
+  promptScore(data) {
+    const c = this._get("prompt-guard");
+    const b = bytes("data", data);
+    return c.withBytes(b, (ptr, len) => c.call("bob_prompt_score", ptr, len));
+  }
+
+  promptStatus(data) {
+    const c = this._get("prompt-guard");
+    const b = bytes("data", data);
+    return c.withBytes(b, (ptr, len) => c.call("bob_prompt_status", ptr, len));
+  }
+
+  promptIsSafe(data) {
+    const c = this._get("prompt-guard");
+    const b = bytes("data", data);
+    return c.withBytes(b, (ptr, len) => c.call("bob_prompt_is_safe", ptr, len)) === 1;
+  }
+
   /** Test hook: call a slice export with pointer 0 and length 4. Throws BloodTrapError. */
   rawNullSliceCall(cage) {
     const c = this._get(cage);
     if (cage === "json-depth-guard") return c.call("bob_json_max_depth", 0, 4);
     if (cage === "spend-cap-guard") return c.call("bob_spend_batch_check", 0, 4, 0n, 100n);
     if (cage === "secret-token-scanner") return c.call("bob_secret_hit_count", 0, 4);
+    if (cage === "prompt-guard") return c.call("bob_prompt_scan", 0, 4);
     throw new Error(cage + " has no slice parameter");
   }
 }

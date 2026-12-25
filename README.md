@@ -52,7 +52,7 @@ cages.secretHitCount("token=ghp_EXAMPLE"); // 1n
 Measured test commands, run from the repository root:
 
 ```sh
-python3 sdk/python/test_python_sdk.py   # compiles all 5 cages from source, then tests the Python wrapper
+python3 sdk/python/test_python_sdk.py   # compiles all 6 cages from source, then tests the Python wrapper
 python3 sdk/node/build_wasm.py --check  # rebuilds all 5 Wasm modules twice and compares with sdk/node/wasm/
 node sdk/node/test_node_sdk.mjs         # tests the Node.js wrapper
 ```
@@ -61,8 +61,8 @@ Measured with Python 3.13.5, Node.js v24.24.0, and Blood `0.0.22 (#22a8a91f, sto
 
 | Wrapper | Result | Notes |
 | --- | --- | --- |
-| Python `ctypes` | 159/159 checks passed | Fresh source builds of all 5 cages matched the committed `dist/` SHA256 digests. NULL-slice trap code 9 and recovery code 0 on the three slice cages. |
-| Node.js Wasm | 167/167 checks passed | All 5 cages compiled to Wasm; each dual build byte-identical; `WebAssembly.Module.imports(mod).length === 0` for all 5. NULL-slice calls raise `BloodTrapError` (trap code 9) and later valid calls succeed. |
+| Python `ctypes` | 174/174 checks passed | Fresh source builds of all 5 cages matched the committed `dist/` SHA256 digests. NULL-slice trap code 9 and recovery code 0 on the three slice cages. |
+| Node.js Wasm | 182/182 checks passed | All 5 cages compiled to Wasm; each dual build byte-identical; `WebAssembly.Module.imports(mod).length === 0` for all 5. NULL-slice calls raise `BloodTrapError` (trap code 9) and later valid calls succeed. |
 
 In the Wasm builds a refused call throws a `WebAssembly.RuntimeError`, and the Wasm trap record stays at 9 after later valid calls (the native record resets to 0). The Node.js wrapper detects traps from the thrown error.
 
@@ -110,3 +110,11 @@ Capability ceilings constrain safe Blood code at compile time. They are not a re
 ## License
 
 [MIT](LICENSE)
+
+## Cage 6: prompt-guard
+
+Pure `caps: []`, zero-allocation prompt-injection and untrusted-content scanner.
+
+- Native `.so`: `55,568` bytes (SHA256 `95fc515461a50df33d2b4321cd6b0bc002331a998ce716246e018a9a8d69c7d6`, dual byte-identical)
+- Wasm `.wasm`: `7,633` bytes (SHA256 `64605e0c8b7104d413e059611d4f5525788669471d96f98141261d50ec65a242`, dual byte-identical, 0 imports)
+- Tests: Blood `11/11`, ctypes `12/12`, C caller `11/11`, Python SDK `174/174`, Node Wasm SDK `182/182`
