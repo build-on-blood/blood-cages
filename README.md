@@ -15,6 +15,10 @@ A cage is a small, pure Blood library that answers one security question (is thi
 | [secret-token-scanner](cages/secret-token-scanner/) | How many common secret prefixes (`ghp_`, `github_pat_`, `sk-`, `AKIA`, `-----BEGIN`) a byte slice contains, and which kind comes first. | `bob_secret_hit_count`, `bob_secret_first_class`, `bob_secret_class_count` |
 | [rate-window-guard](cages/rate-window-guard/) | Fixed-window and token-bucket rate budgets: allow/deny, remaining quota, and retry-after in ms, with overflow-safe integer math. | `bob_fw_check`, `bob_fw_remaining`, `bob_fw_retry_after_ms`, `bob_tb_check`, `bob_tb_remaining`, `bob_tb_retry_after_ms` |
 
+## C caller example
+
+[examples/c-caller/](examples/c-caller/) loads `libspend_cap_guard.so` at runtime with `dlopen`/`dlsym` and calls the cage exports directly from C. Measured with Debian clang 19.1.7 (`-O2 -std=c11 -Wall -Wextra -Werror`): 21/21 checks passed, including the 2352-case grid and the NULL-slice trap (code 9) and recovery (code 0). Run it from the repository root with `sh examples/c-caller/run.sh`.
+
 ## Manifest convention
 
 Blood `0.0.22` declares packages in `package.blood` (this is what `blood new` generates). There is no `blood.toml` in this toolchain, so each cage ships `package.blood`.

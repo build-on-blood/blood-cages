@@ -8,3 +8,4 @@
 - cages/rate-window-guard/: fixed-window and token-bucket rate budget evaluator.
 - scripts/verify_cage.py: caps check, blood check/lint/test, static scan, negative leak controls, dual clean-store reproducible build, ctypes runtime tests.
 - Blood 0.0.22 uses package.blood as the package manifest.
+- examples/c-caller/: C host that loads spend-cap-guard with dlopen/dlsym and checks its C ABI exports (run: sh examples/c-caller/run.sh).
