@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "tool": "blood-cages verify_cage.py",
+  "name": "json-depth-guard",
+  "package_name": "json_depth_guard",
+  "blood_version": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+  "emit": "cdylib",
+  "build_flags": "--release --opt s --emit cdylib",
+  "declared_caps": [],
+  "artifact": "libjson_depth_guard.so",
+  "header": "libjson_depth_guard.h",
+  "size_bytes": 74256,
+  "sha256": "0c5bc4a3c05dcf7a7b488636eb6d3d86d047d676d962d7a54449ea96fc2ba31a",
+  "build2_sha256": "0c5bc4a3c05dcf7a7b488636eb6d3d86d047d676d962d7a54449ea96fc2ba31a",
+  "reproducible_verified": true,
+  "negative_controls_blocked": true,
+  "blood_test": {
+    "exit_code": 0,
+    "summary": "ok listed=0 picked=7 executed=7 passed=7 failed=0 skipped=0 refused=0"
+  },
+  "runtime_tests_exit_code": 0,
+  "verdict": "PASS",
+  "evidence": "MEASURED"
+}

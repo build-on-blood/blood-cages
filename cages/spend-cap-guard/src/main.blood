@@ -1,0 +1,106 @@
+namespace spend_cap_guard
+
+// Decision codes returned by bob_spend_check and bob_spend_batch_check.
+//   0 = ALLOW            every amount is positive and cumulative spend stays within cap
+//   1 = DENY_ZERO_AMOUNT an amount of 0 was requested
+//   2 = DENY_OVER_CAP    cumulative spend would exceed cap
+//   3 = DENY_OVERFLOW    cumulative spend would overflow u64
+//   4 = DENY_ZERO_CAP    cap is 0 (nothing may be spent)
+//   5 = DENY_TOO_MANY    batch longer than MAX_BATCH items
+
+pub const MAX_BATCH: u64 = 65536
+
+// Pure check for one spend against the amount already spent.
+pub fn spend_check(amount: u64, already_spent: u64, cap: u64) -> u32 {
+    if cap == 0 { return 4 }
+    if amount == 0 { return 1 }
+    if already_spent > cap { return 2 }
+    if amount > 18446744073709551615 - already_spent { return 3 }
+    if already_spent + amount > cap { return 2 }
+    0
+}
+
+// Pure check for a sequence of spends applied in order to already_spent.
+pub fn spend_batch_check(amounts: [u64], already_spent: u64, cap: u64) -> u32 {
+    if amounts.len() > MAX_BATCH { return 5 }
+    if cap == 0 { return 4 }
+    let spent = already_spent
+    let i: u64 = 0
+    while i < amounts.len() {
+        let code = spend_check(amounts[i], spent, cap)
+        if code != 0 { return code }
+        spent = spent + amounts[i]
+        i += 1
+    }
+    0
+}
+
+// Remaining budget after already_spent, or 0 when already_spent exceeds cap.
+pub fn spend_remaining(already_spent: u64, cap: u64) -> u64 {
+    if already_spent >= cap { return 0 }
+    cap - already_spent
+}
+
+@export("bob_spend_check")
+pub fn bob_spend_check(amount: u64, already_spent: u64, cap: u64) -> u32 {
+    spend_check(amount, already_spent, cap)
+}
+
+@export("bob_spend_batch_check")
+pub fn bob_spend_batch_check(amounts: [u64], already_spent: u64, cap: u64) -> u32 {
+    spend_batch_check(amounts, already_spent, cap)
+}
+
+@export("bob_spend_remaining")
+pub fn bob_spend_remaining(already_spent: u64, cap: u64) -> u64 {
+    spend_remaining(already_spent, cap)
+}
+
+test "allows spend within cap" {
+    assert spend_check(250, 500, 1000) == 0
+}
+
+test "allows spend that lands exactly on cap" {
+    assert spend_check(500, 500, 1000) == 0
+}
+
+test "denies spend one over cap" {
+    assert spend_check(501, 500, 1000) == 2
+}
+
+test "denies zero amount" {
+    assert spend_check(0, 0, 1000) == 1
+}
+
+test "denies zero cap" {
+    assert spend_check(1, 0, 0) == 4
+}
+
+test "denies when already over cap" {
+    assert spend_check(1, 2000, 1000) == 2
+}
+
+test "denies u64 overflow instead of wrapping" {
+    assert spend_check(10, 18446744073709551610, 18446744073709551615) == 3
+}
+
+test "batch accumulates in order" {
+    let ok: [u64] = [100, 200, 300]
+    assert spend_batch_check(ok, 400, 1000) == 0
+    let over: [u64] = [100, 200, 301]
+    assert spend_batch_check(over, 400, 1000) == 2
+    let zero: [u64] = [100, 0, 1]
+    assert spend_batch_check(zero, 0, 1000) == 1
+}
+
+test "empty batch is allowed when cap is positive" {
+    let empty: [u64] = []
+    assert spend_batch_check(empty, 0, 1) == 0
+    assert spend_batch_check(empty, 0, 0) == 4
+}
+
+test "remaining budget saturates at zero" {
+    assert spend_remaining(400, 1000) == 600
+    assert spend_remaining(1000, 1000) == 0
+    assert spend_remaining(1500, 1000) == 0
+}

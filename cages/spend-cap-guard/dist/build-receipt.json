@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "tool": "blood-cages verify_cage.py",
+  "name": "spend-cap-guard",
+  "package_name": "spend_cap_guard",
+  "blood_version": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+  "emit": "cdylib",
+  "build_flags": "--release --opt s --emit cdylib",
+  "declared_caps": [],
+  "artifact": "libspend_cap_guard.so",
+  "header": "libspend_cap_guard.h",
+  "size_bytes": 46416,
+  "sha256": "48b5c6df9163bd429cf5d7426e0253f43af90ee0bf7ea7334a750ce47e2e409a",
+  "build2_sha256": "48b5c6df9163bd429cf5d7426e0253f43af90ee0bf7ea7334a750ce47e2e409a",
+  "reproducible_verified": true,
+  "negative_controls_blocked": true,
+  "blood_test": {
+    "exit_code": 0,
+    "summary": "ok listed=0 picked=10 executed=10 passed=10 failed=0 skipped=0 refused=0"
+  },
+  "runtime_tests_exit_code": 0,
+  "verdict": "PASS",
+  "evidence": "MEASURED"
+}
