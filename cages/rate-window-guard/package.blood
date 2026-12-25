@@ -1,0 +1,7 @@
+Package {
+    name: "rate_window_guard"
+    version: "0.2.0"
+    src: "src"
+    caps: []
+    ffi: Ffi { symbols: ["bob_fw_check", "bob_fw_remaining", "bob_fw_retry_after_ms", "bob_tb_check", "bob_tb_remaining", "bob_tb_retry_after_ms"] }
+}

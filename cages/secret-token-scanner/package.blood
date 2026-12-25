@@ -1,0 +1,7 @@
+Package {
+    name: "secret_token_scanner"
+    version: "0.2.0"
+    src: "src"
+    caps: []
+    ffi: Ffi { symbols: ["bob_secret_hit_count", "bob_secret_first_class", "bob_secret_class_count"] }
+}

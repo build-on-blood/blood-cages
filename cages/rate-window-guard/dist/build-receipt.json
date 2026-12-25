@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "tool": "blood-cages verify_cage.py",
+  "name": "rate-window-guard",
+  "package_name": "rate_window_guard",
+  "blood_version": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+  "emit": "cdylib",
+  "build_flags": "--release --opt s --emit cdylib",
+  "declared_caps": [],
+  "artifact": "librate_window_guard.so",
+  "header": "librate_window_guard.h",
+  "size_bytes": 49808,
+  "sha256": "b39ea3591b0f5110316ed18f261f9912d1ff6c6455e993af855ab44a764e80ac",
+  "build2_sha256": "b39ea3591b0f5110316ed18f261f9912d1ff6c6455e993af855ab44a764e80ac",
+  "reproducible_verified": true,
+  "negative_controls_blocked": true,
+  "blood_test": {
+    "exit_code": 0,
+    "summary": "ok listed=0 picked=13 executed=0 passed=13 failed=0 skipped=0 refused=0 cached=13"
+  },
+  "runtime_tests_exit_code": 0,
+  "verdict": "PASS",
+  "evidence": "MEASURED"
+}

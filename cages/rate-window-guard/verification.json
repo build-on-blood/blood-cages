@@ -1,0 +1,51 @@
+{
+  "cage": "rate-window-guard",
+  "package_name": "rate_window_guard",
+  "blood_version": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+  "declared_caps": [],
+  "blood_check": {
+    "exit_code": 0,
+    "output": "ok: check"
+  },
+  "blood_lint": {
+    "exit_code": 0,
+    "output": "ok: 0 lint findings"
+  },
+  "blood_test": {
+    "exit_code": 0,
+    "summary": "ok listed=0 picked=13 executed=0 passed=13 failed=0 skipped=0 refused=0 cached=13"
+  },
+  "static_scan_hits": [],
+  "negative_controls": [
+    {
+      "file": "tests/leak_control.blood",
+      "caps_under_test": [],
+      "exit_code": 1,
+      "expected_diag": "service_wiring",
+      "blocked": true,
+      "diagnostic": "rejected service_wiring: cannot provide `std.sys.Env`: package does not declare capability `.Env` (rate_window_guard_leak.main) at src/main.blood:5:5 (expr 0)"
+    },
+    {
+      "file": "tests/leak_control_stdio.blood",
+      "caps_under_test": [],
+      "exit_code": 1,
+      "expected_diag": "service_wiring",
+      "blocked": true,
+      "diagnostic": "rejected service_wiring: cannot provide `std.sys.Stdio`: package does not declare capability `.Stdio` (rate_window_guard_stdio_leak.main) at src/main.blood:5:5 (expr 0)"
+    }
+  ],
+  "reproducibility": {
+    "build_1_sha256": "b39ea3591b0f5110316ed18f261f9912d1ff6c6455e993af855ab44a764e80ac",
+    "build_2_sha256": "b39ea3591b0f5110316ed18f261f9912d1ff6c6455e993af855ab44a764e80ac",
+    "byte_identical": true,
+    "header_byte_identical": true,
+    "build_1_ms": 427.92,
+    "build_2_ms": 484.11
+  },
+  "runtime_tests": {
+    "exit_code": 0,
+    "output": "rate-window-guard: 37/37 runtime checks passed, including 20000 fixed-window and 20000 token-bucket randomized reference comparisons (3 exports each)"
+  },
+  "failures": [],
+  "verdict": "PASS"
+}
