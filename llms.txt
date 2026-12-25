@@ -4,5 +4,7 @@
 
 - cages/json-depth-guard/: nesting-depth guard for JSON-like input.
 - cages/spend-cap-guard/: spend cap guard with overflow-safe checks.
+- cages/secret-token-scanner/: secret prefix scanner returning hit counts and class codes.
+- cages/rate-window-guard/: fixed-window and token-bucket rate budget evaluator.
 - scripts/verify_cage.py: caps check, blood check/lint/test, static scan, negative leak controls, dual clean-store reproducible build, ctypes runtime tests.
 - Blood 0.0.22 uses package.blood as the package manifest.

@@ -1,0 +1,209 @@
+namespace secret_token_scanner
+
+// Secret prefix classes reported by bob_secret_first_class and bob_secret_class_count.
+//   0 = NONE        no known secret prefix found
+//   1 = GITHUB_GHP  "ghp_"
+//   2 = GITHUB_PAT  "github_pat_"
+//   3 = SK          "sk-"
+//   4 = AWS_AKIA    "AKIA"
+//   5 = PEM_BEGIN   "-----BEGIN"
+
+pub const MAX_INPUT_BYTES: u64 = 16777216
+pub const TOO_LARGE: u64 = 18446744073709551615
+
+fn prefix_len(class: u32) -> u64 {
+    if class == 1 { return 4 }
+    if class == 2 { return 11 }
+    if class == 3 { return 3 }
+    if class == 4 { return 4 }
+    if class == 5 { return 10 }
+    0
+}
+
+fn prefix_byte(class: u32, j: u64) -> u8 {
+    if class == 1 {
+        if j == 0 { return 'g' }
+        if j == 1 { return 'h' }
+        if j == 2 { return 'p' }
+        return '_'
+    }
+    if class == 2 {
+        if j == 0 { return 'g' }
+        if j == 1 { return 'i' }
+        if j == 2 { return 't' }
+        if j == 3 { return 'h' }
+        if j == 4 { return 'u' }
+        if j == 5 { return 'b' }
+        if j == 6 { return '_' }
+        if j == 7 { return 'p' }
+        if j == 8 { return 'a' }
+        if j == 9 { return 't' }
+        return '_'
+    }
+    if class == 3 {
+        if j == 0 { return 's' }
+        if j == 1 { return 'k' }
+        return '-'
+    }
+    if class == 4 {
+        if j == 0 { return 'A' }
+        if j == 1 { return 'K' }
+        if j == 2 { return 'I' }
+        return 'A'
+    }
+    if class == 5 {
+        if j < 5 { return '-' }
+        if j == 5 { return 'B' }
+        if j == 6 { return 'E' }
+        if j == 7 { return 'G' }
+        if j == 8 { return 'I' }
+        return 'N'
+    }
+    0
+}
+
+// True when the prefix of the given class starts at offset i.
+fn matches_at(data: [u8], i: u64, class: u32) -> bool {
+    let plen = prefix_len(class)
+    if plen == 0 { return false }
+    if i > data.len() || plen > data.len() - i { return false }
+    let j: u64 = 0
+    while j < plen {
+        if data[i + j] != prefix_byte(class, j) { return false }
+        j += 1
+    }
+    true
+}
+
+// Class of the longest known prefix starting at offset i, or 0.
+fn class_at(data: [u8], i: u64) -> u32 {
+    let best: u32 = 0
+    let c: u32 = 1
+    while c <= 5 {
+        if matches_at(data, i, c) {
+            if best == 0 || prefix_len(c) > prefix_len(best) { best = c }
+        }
+        c += 1
+    }
+    best
+}
+
+// Number of hits. A hit is a position where a known prefix starts; overlapping
+// hits at different positions are counted separately. Returns TOO_LARGE when
+// the input exceeds MAX_INPUT_BYTES.
+pub fn hit_count(data: [u8]) -> u64 {
+    let n = data.len()
+    if n > MAX_INPUT_BYTES { return TOO_LARGE }
+    let count: u64 = 0
+    let i: u64 = 0
+    while i < n {
+        if class_at(data, i) != 0 { count += 1 }
+        i += 1
+    }
+    count
+}
+
+// Class of the first hit in input order, or 0 when there is none.
+// Returns 6 when the input exceeds MAX_INPUT_BYTES.
+pub fn first_class(data: [u8]) -> u32 {
+    let n = data.len()
+    if n > MAX_INPUT_BYTES { return 6 }
+    let i: u64 = 0
+    while i < n {
+        let c = class_at(data, i)
+        if c != 0 { return c }
+        i += 1
+    }
+    0
+}
+
+// Number of hits of one class. Returns 0 for an unknown class and TOO_LARGE
+// when the input exceeds MAX_INPUT_BYTES.
+pub fn class_count(data: [u8], class: u32) -> u64 {
+    if class == 0 || class > 5 { return 0 }
+    let n = data.len()
+    if n > MAX_INPUT_BYTES { return TOO_LARGE }
+    let count: u64 = 0
+    let i: u64 = 0
+    while i < n {
+        if matches_at(data, i, class) { count += 1 }
+        i += 1
+    }
+    count
+}
+
+@export("bob_secret_hit_count")
+pub fn bob_secret_hit_count(data: [u8]) -> u64 {
+    hit_count(data)
+}
+
+@export("bob_secret_first_class")
+pub fn bob_secret_first_class(data: [u8]) -> u32 {
+    first_class(data)
+}
+
+@export("bob_secret_class_count")
+pub fn bob_secret_class_count(data: [u8], class: u32) -> u64 {
+    class_count(data, class)
+}
+
+test "empty input has no hits" {
+    let e: [u8] = []
+    assert hit_count(e) == 0
+    assert first_class(e) == 0
+}
+
+test "clean text has no hits" {
+    let s = "the quick brown fox jumps over the lazy dog"
+    assert hit_count(std.bytes.of_str(s)) == 0
+    assert first_class(std.bytes.of_str(s)) == 0
+}
+
+test "detects each prefix class" {
+    assert first_class(std.bytes.of_str("token ghp_abc")) == 1
+    assert first_class(std.bytes.of_str("github_pat_abc")) == 2
+    assert first_class(std.bytes.of_str("key sk-abc")) == 3
+    assert first_class(std.bytes.of_str("AKIAEXAMPLE")) == 4
+    assert first_class(std.bytes.of_str("-----BEGIN KEY-----")) == 5
+}
+
+test "first class follows input order" {
+    assert first_class(std.bytes.of_str("AKIA then ghp_x")) == 4
+    assert first_class(std.bytes.of_str("ghp_x then AKIA")) == 1
+}
+
+test "counts multiple hits" {
+    let s = "ghp_a sk-b sk-c -----BEGIN"
+    assert hit_count(std.bytes.of_str(s)) == 4
+    assert class_count(std.bytes.of_str(s), 3) == 2
+    assert class_count(std.bytes.of_str(s), 1) == 1
+    assert class_count(std.bytes.of_str(s), 5) == 1
+    assert class_count(std.bytes.of_str(s), 4) == 0
+}
+
+test "extra leading dash does not hide the pem header" {
+    let s = "------BEGIN"
+    assert hit_count(std.bytes.of_str(s)) == 1
+    assert class_count(std.bytes.of_str(s), 5) == 1
+}
+
+test "adjacent hits are counted separately" {
+    let s = "sk-sk-ghp_ghp_"
+    assert hit_count(std.bytes.of_str(s)) == 4
+    assert class_count(std.bytes.of_str(s), 3) == 2
+    assert class_count(std.bytes.of_str(s), 1) == 2
+}
+
+test "prefix at the very end still matches" {
+    assert hit_count(std.bytes.of_str("xxAKIA")) == 1
+    assert hit_count(std.bytes.of_str("xxAKI")) == 0
+}
+
+test "matching is case sensitive" {
+    assert hit_count(std.bytes.of_str("GHP_abc akia Sk-")) == 0
+}
+
+test "unknown class counts zero" {
+    assert class_count(std.bytes.of_str("ghp_a"), 0) == 0
+    assert class_count(std.bytes.of_str("ghp_a"), 9) == 0
+}

@@ -12,6 +12,8 @@ A cage is a small, pure Blood library that answers one security question (is thi
 | --- | --- | --- |
 | [json-depth-guard](cages/json-depth-guard/) | Maximum nesting depth of JSON-like input, and whether it is within a caller-supplied limit. | `bob_json_max_depth`, `bob_json_depth_check` |
 | [spend-cap-guard](cages/spend-cap-guard/) | Whether a spend, or a batch of spends, stays within a cap without `u64` overflow. | `bob_spend_check`, `bob_spend_batch_check`, `bob_spend_remaining` |
+| [secret-token-scanner](cages/secret-token-scanner/) | How many common secret prefixes (`ghp_`, `github_pat_`, `sk-`, `AKIA`, `-----BEGIN`) a byte slice contains, and which kind comes first. | `bob_secret_hit_count`, `bob_secret_first_class`, `bob_secret_class_count` |
+| [rate-window-guard](cages/rate-window-guard/) | Fixed-window and token-bucket rate budgets: allow/deny, remaining quota, and retry-after in ms, with overflow-safe integer math. | `bob_fw_check`, `bob_fw_remaining`, `bob_fw_retry_after_ms`, `bob_tb_check`, `bob_tb_remaining`, `bob_tb_retry_after_ms` |
 
 ## Manifest convention
 
@@ -24,20 +26,24 @@ Requires Blood `0.0.22` and Python 3.10+. The compiler is resolved from `BLOOD_B
 ```sh
 python3 scripts/verify_cage.py cages/json-depth-guard
 python3 scripts/verify_cage.py cages/spend-cap-guard
+python3 scripts/verify_cage.py cages/secret-token-scanner
+python3 scripts/verify_cage.py cages/rate-window-guard
 ```
 
 The verifier checks the `caps: []` declaration, runs `blood check`, `blood lint`, and `blood test`, scans for escape hatches, compiles each negative control in an isolated `caps: []` package and requires a `service_wiring` rejection, builds twice with separate `--db` stores and requires byte-identical SHA256 digests, then runs the ctypes runtime tests against `dist/`. It writes `dist/MANIFEST.sha256`, `dist/build-receipt.json`, and `verification.json`.
 
 ## Measured results
 
-Evidence class: **MEASURED**. Toolchain: `blood 0.0.22 (#22a8a91f, store vintage #97d9c993)`. Host: Linux x86_64. Reproduction: the two commands above.
+Evidence class: **MEASURED**. Toolchain: `blood 0.0.22 (#22a8a91f, store vintage #97d9c993)`. Host: Linux x86_64. Reproduction: the commands above.
 
 | Cage | `blood test` | Runtime checks | Dual build byte-identical | Negative controls | Artifact | SHA256 |
 | --- | --- | --- | --- | --- | --- | --- |
 | json-depth-guard | 7/7 passed | 38/38 passed | yes | 2/2 compile-blocked, exit 1, `service_wiring` | `libjson_depth_guard.so`, 74256 bytes | `0c5bc4a3c05dcf7a7b488636eb6d3d86d047d676d962d7a54449ea96fc2ba31a` |
 | spend-cap-guard | 10/10 passed | 25/25 passed (includes 2352 grid comparisons) | yes | 2/2 compile-blocked, exit 1, `service_wiring` | `libspend_cap_guard.so`, 46416 bytes | `48b5c6df9163bd429cf5d7426e0253f43af90ee0bf7ea7334a750ce47e2e409a` |
+| secret-token-scanner | 10/10 passed | 32/32 passed (includes 1500 randomized reference comparisons) | yes | 2/2 compile-blocked, exit 1, `service_wiring` | `libsecret_token_scanner.so`, 47696 bytes | `e790cd5dc8d8bb8ce56b01594d7bece02eee9b1e5cae09a95e5c6497c3c745e1` |
+| rate-window-guard | 13/13 passed | 37/37 passed (includes 20000 fixed-window and 20000 token-bucket randomized reference comparisons) | yes | 2/2 compile-blocked, exit 1, `service_wiring` | `librate_window_guard.so`, 49808 bytes | `b39ea3591b0f5110316ed18f261f9912d1ff6c6455e993af855ab44a764e80ac` |
 
-Both cages: `blood check` reported `ok: check`, `blood lint` reported `ok: 0 lint findings`, declared caps `[]`, static scan found no forbidden references. The NULL-slice trap firewall trapped (trap code 9) and recovered (trap code 0) in both cages.
+All four cages: `blood check` reported `ok: check`, `blood lint` reported `ok: 0 lint findings`, declared caps `[]`, static scan found no forbidden references. The NULL-slice trap firewall trapped (trap code 9) and recovered (trap code 0) in json-depth-guard, spend-cap-guard, and secret-token-scanner. rate-window-guard takes only integer arguments, so it has no slice parameter to trap on.
 
 Negative control diagnostics:
 
@@ -46,7 +52,7 @@ Negative control diagnostics:
 
 ## Honest boundaries
 
-Capability ceilings constrain safe Blood code at compile time. They are not a replacement for OS-level sandboxing when running untrusted host code or arbitrary foreign libraries. `json-depth-guard` checks nesting, bracket balance, string termination, escapes, and byte validity; it is not a full JSON grammar validator.
+Capability ceilings constrain safe Blood code at compile time. They are not a replacement for OS-level sandboxing when running untrusted host code or arbitrary foreign libraries. `secret-token-scanner` matches a fixed list of prefixes and is a heuristic, not a verdict. `json-depth-guard` checks nesting, bracket balance, string termination, escapes, and byte validity; it is not a full JSON grammar validator.
 
 ## License
 
