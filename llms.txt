@@ -9,3 +9,6 @@
 - scripts/verify_cage.py: caps check, blood check/lint/test, static scan, negative leak controls, dual clean-store reproducible build, ctypes runtime tests.
 - Blood 0.0.22 uses package.blood as the package manifest.
 - examples/c-caller/: C host that loads spend-cap-guard with dlopen/dlsym and checks its C ABI exports (run: sh examples/c-caller/run.sh).
+- sdk/python/: zero-dependency Python ctypes wrapper for all 4 cages (run: python3 sdk/python/test_python_sdk.py; measured 144/144 checks passed).
+- sdk/node/: zero-dependency Node.js ESM wrapper over the 4 cages compiled to wasm32-unknown-unknown cdylib with 0 imports (build: python3 sdk/node/build_wasm.py; run: node sdk/node/test_node_sdk.mjs; measured 150/150 checks passed).
+- Wasm trap difference: a refused call throws RuntimeError and the Wasm trap record is sticky, unlike the native record which resets after a valid call.
