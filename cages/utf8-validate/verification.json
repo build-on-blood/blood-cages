@@ -1,0 +1,51 @@
+{
+  "cage": "utf8-validate",
+  "package_name": "utf8_validate",
+  "blood_version": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+  "declared_caps": [],
+  "blood_check": {
+    "exit_code": 0,
+    "output": "ok: check"
+  },
+  "blood_lint": {
+    "exit_code": 0,
+    "output": "ok: 0 lint findings"
+  },
+  "blood_test": {
+    "exit_code": 0,
+    "summary": "ok listed=0 picked=11 executed=0 passed=11 failed=0 skipped=0 refused=0 cached=11"
+  },
+  "static_scan_hits": [],
+  "negative_controls": [
+    {
+      "file": "tests/leak_control.blood",
+      "caps_under_test": [],
+      "exit_code": 1,
+      "expected_diag": "service_wiring",
+      "blocked": true,
+      "diagnostic": "rejected service_wiring: cannot provide `std.sys.Env`: package does not declare capability `.Env` (utf8_validate_leak.main) at src/main.blood:5:5 (expr 0)"
+    },
+    {
+      "file": "tests/leak_control_stdio.blood",
+      "caps_under_test": [],
+      "exit_code": 1,
+      "expected_diag": "service_wiring",
+      "blocked": true,
+      "diagnostic": "rejected service_wiring: cannot provide `std.sys.Stdio`: package does not declare capability `.Stdio` (utf8_validate_stdio_leak.main) at src/main.blood:5:5 (expr 0)"
+    }
+  ],
+  "reproducibility": {
+    "build_1_sha256": "5d360cf8a418b556b37dc3e20270bf15531401895be4687289e438c56f260b0d",
+    "build_2_sha256": "5d360cf8a418b556b37dc3e20270bf15531401895be4687289e438c56f260b0d",
+    "byte_identical": true,
+    "header_byte_identical": true,
+    "build_1_ms": 2172.1,
+    "build_2_ms": 1909.25
+  },
+  "runtime_tests": {
+    "exit_code": 0,
+    "output": "utf8-validate: 2532/2532 runtime checks passed (null_trap=9, recovery=OK)"
+  },
+  "failures": [],
+  "verdict": "PASS"
+}
