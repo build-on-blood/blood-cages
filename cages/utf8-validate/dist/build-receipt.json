@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "tool": "blood-cages verify_cage.py",
+  "name": "utf8-validate",
+  "package_name": "utf8_validate",
+  "blood_version": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+  "emit": "cdylib",
+  "build_flags": "--release --opt s --emit cdylib",
+  "declared_caps": [],
+  "artifact": "libutf8_validate.so",
+  "header": "libutf8_validate.h",
+  "size_bytes": 49888,
+  "sha256": "5d360cf8a418b556b37dc3e20270bf15531401895be4687289e438c56f260b0d",
+  "build2_sha256": "5d360cf8a418b556b37dc3e20270bf15531401895be4687289e438c56f260b0d",
+  "reproducible_verified": true,
+  "negative_controls_blocked": true,
+  "blood_test": {
+    "exit_code": 0,
+    "summary": "ok listed=0 picked=11 executed=0 passed=11 failed=0 skipped=0 refused=0 cached=11"
+  },
+  "runtime_tests_exit_code": 0,
+  "verdict": "PASS",
+  "evidence": "MEASURED"
+}
